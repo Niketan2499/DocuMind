@@ -5,6 +5,7 @@ Node: Summarize Article using LLM
 from state import ArticleState
 from services.llm_service import LLMService
 
+from prompts.templates import ARTICLE_SUMMARIZATION_PROMPT
 
 llm_service = LLMService()
 
@@ -14,15 +15,7 @@ def summarize_article(state: ArticleState):
     Generate summary of article.
     """
 
-    prompt = f"""Summarize the following article in:
-- 5 bullet points
-- Maximum 150 words total
-- Simple English
-
-Article text:
-{state["text"]}
-
-Summary:"""
+    prompt = ARTICLE_SUMMARIZATION_PROMPT.format(text=state["text"])
 
     response = llm_service.generate(prompt)
 
