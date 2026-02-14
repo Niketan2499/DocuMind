@@ -11,13 +11,22 @@ def validate_input(state: ArticleState):
     """
     Validate the input article text before calling LLM.
     """
-
+    updates = {}
+    
     if not state["text"] or not state["text"].strip():
-        state["error"] = "Input text is empty"
-        return END
+        updates["error"] = "Input text is empty"
+    elif word_count(state["text"]) < 200:
+        updates["error"] = "Article too short"
+    
+    return updates
 
-    if word_count(state["text"]) < 200:
-        state["error"] = "Article too short"
-        return END
 
-    return state
+def route_input_validation(state: ArticleState):
+    """
+    Route based on input validation result.
+    Returns the next node name.
+    """
+    if state.get("error"):
+        return END
+    
+    return "extract_metadata"

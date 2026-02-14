@@ -14,24 +14,39 @@ def validate_metadata(state: ArticleState):
     Validate extracted metadata.
     Handles retry logic.
     """
-
+    updates = {}
+    
     if state["metadata"] is None:
-        state["retry_metadata"] += 1
+        updates["retry_metadata"] = state["retry_metadata"] + 1
+        
+        if updates["retry_metadata"] > 2:
+            updates["error"] = "Metadata extraction failed"
+    else:
+        for field in REQUIRED_FIELDS:
+            if field not in state["metadata"]:
+                updates["retry_metadata"] = state["retry_metadata"] + 1
+                
+                if updates["retry_metadata"] > 2:
+                    updates["error"] = "Missing metadata fields"
+                break
+    
+    return updates
 
+
+def route_metadata_validation(state: ArticleState):
+    """
+    Route based on metadata validation result.
+    Returns the next node name.
+    """
+    if state["metadata"] is None:
         if state["retry_metadata"] <= 2:
             return "retry_metadata"
-
-        state["error"] = "Metadata extraction failed"
         return END
-
+    
     for field in REQUIRED_FIELDS:
         if field not in state["metadata"]:
-            state["retry_metadata"] += 1
-
             if state["retry_metadata"] <= 2:
                 return "retry_metadata"
-
-            state["error"] = "Missing metadata fields"
             return END
-
+    
     return "metadata_valid"

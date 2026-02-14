@@ -7,11 +7,11 @@ from langgraph.graph import StateGraph, END
 from state import ArticleState
 
 # Nodes
-from nodes.validate_input import validate_input
+from nodes.validate_input import validate_input, route_input_validation
 from nodes.extract_metadata import extract_metadata
-from nodes.validate_metadata import validate_metadata
+from nodes.validate_metadata import validate_metadata, route_metadata_validation
 from nodes.summarize_article import summarize_article
-from nodes.validate_summary import validate_summary
+from nodes.validate_summary import validate_summary, route_summary_validation
 from nodes.generate_pdf import generate_pdf
 
 
@@ -44,7 +44,6 @@ def build_graph():
     # -----------------------
     # Normal Flow Edges
     # -----------------------
-    graph.add_edge("validate_input", "extract_metadata")
     graph.add_edge("extract_metadata", "validate_metadata")
     graph.add_edge("summarize", "validate_summary")
     graph.add_edge("generate_pdf", END)
@@ -53,10 +52,26 @@ def build_graph():
     # Conditional Edges
     # -----------------------
 
+    # graph.add_conditional_edges(
+    #     source_node,
+    #     condition_function,
+    #     mapping_dict
+    # )
+
+    # Input Validation Routing
+    graph.add_conditional_edges(
+        "validate_input",
+        route_input_validation,
+        {
+            "extract_metadata": "extract_metadata",
+            END: END,
+        },
+    )
+
     # Metadata Validation Routing
     graph.add_conditional_edges(
         "validate_metadata",
-        lambda state: validate_metadata(state),
+        route_metadata_validation,
         {
             "retry_metadata": "extract_metadata",
             "metadata_valid": "summarize",
@@ -67,7 +82,7 @@ def build_graph():
     # Summary Validation Routing
     graph.add_conditional_edges(
         "validate_summary",
-        lambda state: validate_summary(state),
+        route_summary_validation,
         {
             "retry_summary": "summarize",
             "summary_valid": "generate_pdf",

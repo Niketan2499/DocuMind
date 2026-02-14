@@ -37,7 +37,7 @@ class LLMService:
             raise ValueError("GOOGLE_API_KEY is not set in environment variables.")
 
         self.client = ChatGoogleGenerativeAI(
-            model="gemini-1.5-flash-latest",
+            model="gemini-flash-latest",
             temperature=0.2,
             google_api_key=api_key,
         )
