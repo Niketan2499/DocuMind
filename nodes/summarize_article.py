@@ -9,20 +9,21 @@ from services.llm_service import LLMService
 llm_service = LLMService()
 
 
-def summarize_article(state: ArticleState) -> ArticleState:
+def summarize_article(state: ArticleState):
     """
     Generate summary of article.
     """
 
-    prompt = """
-    Summarize in:
-    - 5 bullet points
-    - Maximum 150 words
-    - Simple English
-    """
+    prompt = f"""Summarize the following article in:
+- 5 bullet points
+- Maximum 150 words total
+- Simple English
 
-    response = llm_service.generate(prompt + "\n\n" + state["text"])
+Article text:
+{state["text"]}
 
-    state["summary"] = response or ""
+Summary:"""
 
-    return state
+    response = llm_service.generate(prompt)
+
+    return {"summary": response or ""}

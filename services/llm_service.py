@@ -37,7 +37,7 @@ class LLMService:
             raise ValueError("GOOGLE_API_KEY is not set in environment variables.")
 
         self.client = ChatGoogleGenerativeAI(
-            model="gemini-flash-latest",
+            model="gemini-2.5-flash",
             temperature=0.2,
             google_api_key=api_key,
         )
@@ -65,7 +65,22 @@ class LLMService:
                 logger.warning("Empty response received from Gemini.")
                 return None
 
-            return response.content.strip()
+            # Handle both string and list content types
+            content = response.content
+            if isinstance(content, list):
+                text_parts = []
+                for part in content:
+                    if isinstance(part, str):
+                        text_parts.append(part)
+                    elif isinstance(part, dict) and "text" in part:
+                        text_parts.append(part["text"])
+                    elif hasattr(part, "text"):
+                        text_parts.append(getattr(part, "text"))
+                    else:
+                        text_parts.append(str(part))
+                content = "".join(text_parts)
+            
+            return content.strip() if content else None
 
         except Exception as e:
             logger.error(f"Gemini call failed: {e}")
