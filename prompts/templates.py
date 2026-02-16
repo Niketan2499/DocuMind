@@ -3,7 +3,7 @@ Centralized storage for LLM prompt templates.
 """
 
 METADATA_EXTRACTION_PROMPT = """You are a metadata extraction expert. Extract information from the article below.
-Return ONLY valid JSON. START with { and END with } - NO markdown backticks, NO explanation, NO other text.
+Return ONLY valid JSON. START with {{ and END with }} - NO markdown backticks, NO explanation, NO other text.
 
 Fields to extract:
 - author
