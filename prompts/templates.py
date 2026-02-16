@@ -6,9 +6,9 @@ METADATA_EXTRACTION_PROMPT = """You are a metadata extraction expert. Extract in
 Return ONLY valid JSON. START with {{ and END with }} - NO markdown backticks, NO explanation, NO other text.
 
 Fields to extract:
-- author
-- published_date
-- topic
+- author (null if not found)
+- published_date (null if not found)
+- topic (If not explicitly mentioned, ANALYZE the content and provide a concise 1-3 word topic)
 
 Article text:
 {text}
