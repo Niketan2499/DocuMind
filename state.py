@@ -18,4 +18,5 @@ class ArticleState(TypedDict):
     retry_metadata: int
     retry_summary: int
     pdf_path: str
+    source_filename: str
     error: str

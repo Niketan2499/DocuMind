@@ -24,7 +24,7 @@ def generate_pdf(state: ArticleState) -> ArticleState:
     {state["summary"]}
     """
 
-    pdf_path = create_pdf(pdf_content)
+    pdf_path = create_pdf(pdf_content, base_name=state["source_filename"])
 
     state["pdf_path"] = pdf_path
 
